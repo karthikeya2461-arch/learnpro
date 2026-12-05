@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Certificate — {{ course.title }}{% endblock %}
+{% block content %}
+<div class="page cert-wrap">
+  <div class="certificate" id="certificate">
+    <div class="cert-border">
+      <div class="cert-brand">🎓 LearnPro</div>
+      <div class="cert-kind">Certificate of Completion</div>
+      <div class="cert-sub">This is to certify that</div>
+      <div class="cert-name">{{ user.name }}</div>
+      <div class="cert-sub">has successfully completed the professional course</div>
+      <div class="cert-course">{{ course.title }}</div>
+      <div class="cert-meta">
+        <div><span class="cert-label">Level</span>{{ course.level }}</div>
+        <div><span class="cert-label">Category</span>{{ course.category }}</div>
+        <div><span class="cert-label">Duration</span>{{ course.duration_hours }} hours</div>
+      </div>
+      <div class="cert-footer">
+        <div><div class="cert-line"></div>{{ course.teacher.name }}<br><span class="cert-label">Course Instructor</span></div>
+        <div class="cert-seal">✓</div>
+        <div><div class="cert-line"></div>Verification ID<br><span class="cert-code">{{ code }}</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="cert-actions no-print">
+    <button class="btn btn-primary" onclick="window.print()">Print / Save as PDF</button>
+    <a class="btn btn-ghost" href="{{ url_for('main.dashboard') }}">Back to dashboard</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Result — {{ course.title }}{% endblock %}
+{% block content %}
+<div class="page narrow center">
+  <div class="result-badge {{ 'pass' if attempt.passed else 'fail' }}">{{ '🎉' if attempt.passed else '📚' }}</div>
+  <h1>{{ attempt.score }} / {{ attempt.total }}</h1>
+  <p class="muted">{{ 'You passed!' if attempt.passed else 'Not quite — review the lessons and try again.' }}</p>
+  {% if complete %}
+    <p>Course complete — your certificate is ready.</p>
+    <a class="btn btn-primary" href="{{ url_for('main.certificate', slug=course.slug) }}">🎓 Get your certificate</a>
+  {% elif attempt.passed %}
+    <p>Lessons: {{ lessons_done }}/{{ lessons_total }} complete. Finish all lessons to unlock your certificate.</p>
+    <a class="btn btn-primary" href="{{ url_for('main.course_detail', slug=course.slug) }}">Back to course</a>
+  {% else %}
+    <a class="btn btn-primary" href="{{ url_for('main.quiz', slug=course.slug) }}">Retake quiz</a>
+  {% endif %}
+</div>
+{% endblock %}

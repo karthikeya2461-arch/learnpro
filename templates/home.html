@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="hero">
+  <div class="hero-inner">
+    <h1>Master any profession.<br><span class="grad-text">From certificate to postgraduate.</span></h1>
+    <p class="hero-sub">LearnPro brings professional courses across technology, business, finance, healthcare and more — with expert-led lessons, hands-on quizzes and certificates you can share.</p>
+    <form class="hero-search" action="{{ url_for('main.catalog') }}" method="get">
+      <input type="text" name="q" placeholder="Search courses, skills, subjects…" aria-label="Search courses">
+      <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+    <div class="hero-stats">
+      <div><strong>{{ stats.courses }}</strong><span>professional courses</span></div>
+      <div><strong>{{ stats.lessons }}</strong><span>expert lessons</span></div>
+      <div><strong>{{ stats.learners }}</strong><span>learners enrolled</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <h2>Browse by level</h2>
+    <a href="{{ url_for('main.catalog') }}">View all courses →</a>
+  </div>
+  <div class="chip-row">
+    {% for level in levels %}<a class="chip" href="{{ url_for('main.catalog', level=level) }}">{{ level }}</a>{% endfor %}
+    {% for cat in categories %}<a class="chip chip-outline" href="{{ url_for('main.catalog', category=cat) }}">{{ cat }}</a>{% endfor %}
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head">
+    <h2>Featured courses</h2>
+    <a href="{{ url_for('main.catalog') }}">See catalog →</a>
+  </div>
+  <div class="card-grid">
+    {% for course in featured %}
+    <a class="course-card" href="{{ url_for('main.course_detail', slug=course.slug) }}">
+      <div class="course-banner" style="background: linear-gradient(135deg, {{ course.color }}, {{ course.color }}cc)">
+        <span class="course-icon">{{ course.icon }}</span>
+        <span class="badge">{{ course.level }}</span>
+      </div>
+      <div class="course-body">
+        <h3>{{ course.title }}</h3>
+        <p>{{ course.summary }}</p>
+        <div class="course-meta"><span>{{ course.category }}</span><span>·</span><span>{{ course.duration_hours }}h</span><span>·</span><span>{{ course.lessons|length }} lessons</span></div>
+      </div>
+    </a>
+    {% else %}
+    <p>No courses yet — check back soon.</p>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section two-col-cta">
+  <div class="cta-card">
+    <h3>🧑‍🎓 For students</h3>
+    <p>Enroll in professional courses, track your progress, pass quizzes and earn verifiable certificates.</p>
+    <a class="btn btn-primary" href="{{ url_for('auth.register') }}">Create student account</a>
+  </div>
+  <div class="cta-card dark">
+    <h3>👩‍🏫 For teachers</h3>
+    <p>Publish your expertise: build courses, add lessons and quizzes, and watch your students grow.</p>
+    <a class="btn btn-light" href="{{ url_for('auth.register') }}">Join as a teacher</a>
+  </div>
+</section>
+{% endblock %}

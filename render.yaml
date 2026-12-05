@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: learnpro
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn run:app
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: learnpro-db
+          property: connectionString
+
+databases:
+  - name: learnpro-db
+    plan: free

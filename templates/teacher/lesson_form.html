@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+{% block title %}Edit lesson — LearnPro{% endblock %}
+{% block content %}
+<div class="page narrow">
+  <a class="back-link" href="{{ url_for('teacher.edit_course', course_id=lesson.course_id) }}">← Back to {{ lesson.course.title }}</a>
+  <h1>Edit lesson</h1>
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Title<input type="text" name="title" value="{{ lesson.title }}" required></label>
+    <label>Duration (minutes)<input type="number" name="duration_min" min="1" value="{{ lesson.duration_min }}"></label>
+    <label>Content <span class="muted">(basic HTML allowed: &lt;p&gt;, &lt;h3&gt;, &lt;ul&gt;, &lt;strong&gt;…)</span>
+      <textarea name="content" style="min-height: 340px;">{{ lesson.content }}</textarea></label>
+    <button type="submit" class="btn btn-primary btn-block">Save lesson</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% block title %}Course catalog — LearnPro{% endblock %}
+{% block content %}
+<div class="page">
+  <h1>Course catalog</h1>
+  <form class="filter-bar" method="get" action="{{ url_for('main.catalog') }}">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search courses…" aria-label="Search">
+    <select name="category">
+      <option value="">All categories</option>
+      {% for c in categories %}<option value="{{ c }}" {% if c == selected_category %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+    <select name="level">
+      <option value="">All levels</option>
+      {% for l in levels %}<option value="{{ l }}" {% if l == selected_level %}selected{% endif %}>{{ l }}</option>{% endfor %}
+    </select>
+    <button class="btn btn-primary" type="submit">Filter</button>
+  </form>
+  <p class="muted">{{ courses|length }} course{{ 's' if courses|length != 1 }} found</p>
+  <div class="card-grid">
+    {% for course in courses %}
+    <a class="course-card" href="{{ url_for('main.course_detail', slug=course.slug) }}">
+      <div class="course-banner" style="background: linear-gradient(135deg, {{ course.color }}, {{ course.color }}cc)">
+        <span class="course-icon">{{ course.icon }}</span>
+        <span class="badge">{{ course.level }}</span>
+      </div>
+      <div class="course-body">
+        <h3>{{ course.title }}</h3>
+        <p>{{ course.summary }}</p>
+        <div class="course-meta"><span>{{ course.category }}</span><span>·</span><span>{{ course.duration_hours }}h</span><span>·</span><span>{{ course.lessons|length }} lessons</span></div>
+      </div>
+    </a>
+    {% else %}
+    <p>No courses match your search. <a href="{{ url_for('main.catalog') }}">Clear filters</a>.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

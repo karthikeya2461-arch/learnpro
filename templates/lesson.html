@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+{% block title %}{{ lesson.title }} — {{ course.title }}{% endblock %}
+{% block content %}
+<div class="page lesson-layout">
+  <aside class="lesson-nav">
+    <a class="back-link" href="{{ url_for('main.course_detail', slug=course.slug) }}">← {{ course.title }}</a>
+    <ol>
+      {% for l in course.lessons %}
+      <li class="{{ 'active' if l.id == lesson.id }} {{ 'done' if l.id in done_ids }}">
+        <a href="{{ url_for('main.lesson_view', lesson_id=l.id) }}">{{ loop.index }}. {{ l.title }}</a>
+      </li>
+      {% endfor %}
+    </ol>
+  </aside>
+  <article class="lesson-content">
+    <h1>{{ lesson.title }}</h1>
+    <p class="muted">{{ lesson.duration_min }} min read</p>
+    <div class="prose">{{ lesson.content | safe }}</div>
+    <div class="lesson-actions">
+      {% if lesson.id in done_ids %}
+        <span class="done-pill">✓ Completed</span>
+      {% else %}
+        <form method="post" action="{{ url_for('main.lesson_complete', lesson_id=lesson.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-primary">Mark as complete</button>
+        </form>
+      {% endif %}
+      <div class="lesson-pager">
+        {% if prev_lesson %}<a class="btn btn-ghost" href="{{ url_for('main.lesson_view', lesson_id=prev_lesson.id) }}">← Previous</a>{% endif %}
+        {% if next_lesson %}<a class="btn btn-ghost" href="{{ url_for('main.lesson_view', lesson_id=next_lesson.id) }}">Next →</a>{% else %}<a class="btn btn-ghost" href="{{ url_for('main.quiz', slug=course.slug) }}">Take the quiz →</a>{% endif %}
+      </div>
+    </div>
+  </article>
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Sign up — LearnPro{% endblock %}
+{% block content %}
+<div class="page narrow">
+  <div class="auth-card">
+    <h1>Join LearnPro</h1>
+    <p class="muted">Create your account — free.</p>
+    <form method="post" class="form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label>Full name<input type="text" name="name" value="{{ form.get('name', '') }}" required autofocus></label>
+      <label>Email<input type="email" name="email" value="{{ form.get('email', '') }}" required></label>
+      <label>Password <span class="muted">(min 6 characters)</span><input type="password" name="password" minlength="6" required></label>
+      <fieldset class="role-pick">
+        <legend>I am a…</legend>
+        <label class="role-option"><input type="radio" name="role" value="student" checked> <span>🧑‍🎓 Student<small>Learn, track progress, earn certificates</small></span></label>
+        <label class="role-option"><input type="radio" name="role" value="teacher"> <span>👩‍🏫 Teacher<small>Create and publish courses, manage students</small></span></label>
+      </fieldset>
+      <button type="submit" class="btn btn-primary btn-block">Create account</button>
+    </form>
+    <p class="muted">Already have an account? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+  </div>
+</div>
+{% endblock %}

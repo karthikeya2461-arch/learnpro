@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block title %}Quiz — {{ course.title }}{% endblock %}
+{% block content %}
+<div class="page narrow">
+  <a class="back-link" href="{{ url_for('teacher.edit_course', course_id=course.id) }}">← Back to {{ course.title }}</a>
+  <h1>Quiz questions</h1>
+  <ol class="lesson-list">
+    {% for q in course.questions %}
+    <li>
+      <span>{{ q.text }}<br><small class="muted">Correct: {{ q.options[q.correct_index] }}</small></span>
+      <form class="inline-form" method="post" action="{{ url_for('teacher.delete_question', question_id=q.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-ghost btn-sm" type="submit">Delete</button>
+      </form>
+    </li>
+    {% else %}<li class="muted">No questions yet.</li>{% endfor %}
+  </ol>
+  <h2>Add a question</h2>
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Question<textarea name="text" style="min-height: 70px" required></textarea></label>
+    {% for i in range(4) %}
+    <label>Option {{ i + 1 }}<input type="text" name="option{{ i }}" required></label>
+    {% endfor %}
+    <label>Correct answer
+      <select name="correct">{% for i in range(4) %}<option value="{{ i }}">Option {{ i + 1 }}</option>{% endfor %}</select>
+    </label>
+    <button type="submit" class="btn btn-primary btn-block">Add question</button>
+  </form>
+</div>
+{% endblock %}

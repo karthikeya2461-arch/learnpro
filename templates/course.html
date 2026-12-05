@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}{{ course.title }} — LearnPro{% endblock %}
+{% block content %}
+<div class="course-hero" style="background: linear-gradient(135deg, {{ course.color }}, {{ course.color }}bb)">
+  <div class="page course-hero-inner">
+    <span class="badge badge-light">{{ course.level }} · {{ course.category }}</span>
+    <h1>{{ course.icon }} {{ course.title }}</h1>
+    <p>{{ course.summary }}</p>
+    <div class="course-meta light"><span>by {{ course.teacher.name }}</span><span>·</span><span>{{ course.duration_hours }} hours</span><span>·</span><span>{{ course.lessons|length }} lessons</span><span>·</span><span>{{ course.questions|length }} quiz questions</span></div>
+  </div>
+</div>
+
+<div class="page two-col">
+  <div>
+    <h2>About this course</h2>
+    <div class="prose">{{ course.description | safe }}</div>
+
+    <h2>Lessons</h2>
+    <ol class="lesson-list">
+      {% for lesson in course.lessons %}
+      <li class="{{ 'done' if lesson.id in done_ids }}">
+        {% if is_enrolled or (current_user and current_user.id == course.teacher_id) %}
+          <a href="{{ url_for('main.lesson_view', lesson_id=lesson.id) }}">{{ lesson.title }}</a>
+        {% else %}
+          <span>{{ lesson.title }}</span>
+        {% endif %}
+        <span class="lesson-meta">{{ lesson.duration_min }} min {% if lesson.id in done_ids %}✓{% endif %}</span>
+      </li>
+      {% endfor %}
+    </ol>
+
+    {% if course.questions %}
+    <h2>Final quiz</h2>
+    <p class="muted">{{ course.questions|length }} questions · pass mark 60%. Retakes allowed.</p>
+    {% if is_enrolled %}<a class="btn btn-primary" href="{{ url_for('main.quiz', slug=course.slug) }}">Take the quiz</a>{% endif %}
+    {% endif %}
+  </div>
+
+  <aside class="sidebar">
+    <div class="side-card">
+      {% if is_enrolled %}
+        <h3>Your progress</h3>
+        <div class="progress"><div class="progress-bar" style="width: {{ progress[2] }}%"></div></div>
+        <p class="muted">{{ progress[0] }} of {{ progress[1] }} lessons complete{% if progress[3] %} · Quiz passed ✓{% endif %}</p>
+        {% if progress[2] == 100 and progress[3] %}
+          <a class="btn btn-primary btn-block" href="{{ url_for('main.certificate', slug=course.slug) }}">🎓 Download certificate</a>
+        {% endif %}
+      {% elif current_user and current_user.role == 'teacher' %}
+        <h3>Teacher view</h3>
+        <p class="muted">This is your course. Manage content from your dashboard.</p>
+        <a class="btn btn-primary btn-block" href="{{ url_for('teacher.edit_course', course_id=course.id) }}">Edit course</a>
+      {% else %}
+        <h3>Enroll for free</h3>
+        <p class="muted">Get full access to all lessons, the quiz and a certificate.</p>
+        <form method="post" action="{{ url_for('main.enroll', slug=course.slug) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-primary btn-block">Enroll now</button>
+        </form>
+      {% endif %}
+    </div>
+  </aside>
+</div>
+{% endblock %}

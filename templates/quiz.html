@@ -1,0 +1,20 @@
+{% extends 'base.html' %}
+{% block title %}Quiz — {{ course.title }}{% endblock %}
+{% block content %}
+<div class="page narrow">
+  <h1>{{ course.title }} — Final Quiz</h1>
+  <p class="muted">Answer all {{ questions|length }} questions. You need 60% to pass. You can retake the quiz.</p>
+  <form method="post" class="quiz-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% for q in questions %}
+    <fieldset class="quiz-question">
+      <legend>{{ loop.index }}. {{ q.text }}</legend>
+      {% for option in q.options %}
+      <label class="quiz-option"><input type="radio" name="q{{ q.id }}" value="{{ loop.index0 }}" required> {{ option }}</label>
+      {% endfor %}
+    </fieldset>
+    {% endfor %}
+    <button type="submit" class="btn btn-primary btn-block">Submit answers</button>
+  </form>
+</div>
+{% endblock %}

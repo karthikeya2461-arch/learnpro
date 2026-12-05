@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}My dashboard — LearnPro{% endblock %}
+{% block content %}
+<div class="page">
+  <h1>My learning</h1>
+  {% if items %}
+  <div class="enrollment-grid">
+    {% for item in items %}
+    <div class="enrollment-card">
+      <div class="enrollment-head" style="background: linear-gradient(135deg, {{ item.course.color }}, {{ item.course.color }}bb)">
+        <span class="course-icon">{{ item.course.icon }}</span>
+        <span class="badge">{{ item.course.level }}</span>
+      </div>
+      <div class="enrollment-body">
+        <h3><a href="{{ url_for('main.course_detail', slug=item.course.slug) }}">{{ item.course.title }}</a></h3>
+        <div class="progress"><div class="progress-bar" style="width: {{ item.percent }}%"></div></div>
+        <p class="muted">{{ item.done }}/{{ item.total }} lessons{% if item.quiz_passed %} · Quiz passed ✓{% endif %}</p>
+        {% if item.complete %}
+          <a class="btn btn-primary btn-sm" href="{{ url_for('main.certificate', slug=item.course.slug) }}">🎓 Certificate</a>
+        {% else %}
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('main.course_detail', slug=item.course.slug) }}">Continue →</a>
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p>You haven't enrolled in any courses yet.</p>
+    <a class="btn btn-primary" href="{{ url_for('main.catalog') }}">Browse the catalog</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

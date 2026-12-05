@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Edit' if course else 'New' }} course — LearnPro{% endblock %}
+{% block content %}
+<div class="page narrow">
+  <h1>{{ 'Edit course' if course else 'Create a course' }}</h1>
+  <form method="post" class="form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label>Course title<input type="text" name="title" value="{{ course.title if course else '' }}" required></label>
+    <label>Summary <span class="muted">(one line, shown on cards)</span><input type="text" name="summary" value="{{ course.summary if course else '' }}" required></label>
+    <label>Description <span class="muted">(basic HTML allowed: &lt;p&gt;, &lt;ul&gt;, &lt;h3&gt;…)</span><textarea name="description">{{ course.description if course else '' }}</textarea></label>
+    <label>Category
+      <select name="category">{% for c in categories %}<option value="{{ c }}" {% if course and course.category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+    </label>
+    <label>Level
+      <select name="level">{% for l in levels %}<option value="{{ l }}" {% if course and course.level == l %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+    </label>
+    <label>Duration (hours)<input type="number" name="duration_hours" min="1" value="{{ course.duration_hours if course else 10 }}"></label>
+    <label>Card color<input type="color" name="color" value="{{ course.color if course else '#4f46e5' }}"></label>
+    <label>Icon
+      <select name="icon">{% for i in icons %}<option value="{{ i }}" {% if course and course.icon == i %}selected{% endif %}>{{ i }}</option>{% endfor %}</select>
+    </label>
+    <button type="submit" class="btn btn-primary btn-block">{{ 'Save course' if course else 'Create course' }}</button>
+  </form>
+
+  {% if course %}
+  <h2>Lessons</h2>
+  <ol class="lesson-list">
+    {% for l in course.lessons %}
+    <li><a href="{{ url_for('teacher.edit_lesson', lesson_id=l.id) }}">{{ l.title }}</a>
+      <span class="lesson-meta">{{ l.duration_min }} min
+        <form class="inline-form" method="post" action="{{ url_for('teacher.delete_lesson', lesson_id=l.id) }}" onsubmit="return confirm('Delete this lesson?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-ghost btn-sm" type="submit">Delete</button>
+        </form>
+      </span>
+    </li>
+    {% endfor %}
+  </ol>
+  <form method="post" action="{{ url_for('teacher.new_lesson', course_id=course.id) }}" class="filter-bar">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="text" name="title" placeholder="New lesson title…" required>
+    <button class="btn btn-primary" type="submit">+ Add lesson</button>
+  </form>
+  <div class="actions-row" style="margin-top: 2rem;">
+    <a class="btn btn-ghost" href="{{ url_for('teacher.questions', course_id=course.id) }}">Manage quiz ({{ course.questions|length }} questions)</a>
+    <a class="btn btn-ghost" href="{{ url_for('main.course_detail', slug=course.slug) }}">Preview course</a>
+    <form method="post" action="{{ url_for('teacher.delete_course', course_id=course.id) }}" onsubmit="return confirm('Delete this entire course and its lessons? This cannot be undone.')">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-ghost" type="submit" style="color:#b91c1c">Delete course</button>
+    </form>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

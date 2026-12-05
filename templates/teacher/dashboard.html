@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Teacher dashboard — LearnPro{% endblock %}
+{% block content %}
+<div class="page">
+  <div class="section-head"><h1>Teacher dashboard</h1><a class="btn btn-primary" href="{{ url_for('teacher.new_course') }}">+ New course</a></div>
+  <div class="stat-row">
+    <div class="stat-card"><strong>{{ courses|length }}</strong>published courses</div>
+    <div class="stat-card"><strong>{{ total_students }}</strong>unique students</div>
+    <div class="stat-card"><strong>{{ total_enrollments }}</strong>enrollments</div>
+    <div class="stat-card"><strong>{{ avg_score ~ '%' if avg_score is not none else '—' }}</strong>average quiz score</div>
+  </div>
+  {% if courses %}
+  <table class="table">
+    <thead><tr><th>Course</th><th>Level</th><th>Lessons</th><th>Quiz</th><th>Students</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for c in courses %}
+      <tr>
+        <td>{{ c.icon }} <a href="{{ url_for('main.course_detail', slug=c.slug) }}">{{ c.title }}</a></td>
+        <td>{{ c.level }}</td>
+        <td>{{ c.lessons|length }}</td>
+        <td>{{ c.questions|length }} questions</td>
+        <td>{{ c.enrollments|length }}</td>
+        <td class="actions-row">
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('teacher.edit_course', course_id=c.id) }}">Edit</a>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('teacher.questions', course_id=c.id) }}">Quiz</a>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('teacher.students', course_id=c.id) }}">Students</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">
+    <p>You haven't created any courses yet. Share your expertise with the world.</p>
+    <a class="btn btn-primary" href="{{ url_for('teacher.new_course') }}">Create your first course</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

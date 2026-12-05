@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Students — {{ course.title }}{% endblock %}
+{% block content %}
+<div class="page">
+  <a class="back-link" href="{{ url_for('teacher.dashboard') }}">← Back to dashboard</a>
+  <h1>Students in {{ course.title }}</h1>
+  {% if roster %}
+  <table class="table">
+    <thead><tr><th>Student</th><th>Email</th><th>Lessons</th><th>Progress</th><th>Quiz</th></tr></thead>
+    <tbody>
+      {% for r in roster %}
+      <tr>
+        <td>{{ r.student.name }}</td>
+        <td>{{ r.student.email }}</td>
+        <td>{{ r.done }}/{{ r.total }}</td>
+        <td style="min-width:140px"><div class="progress"><div class="progress-bar" style="width: {{ r.percent }}%"></div></div></td>
+        <td>{{ 'Passed ✓' if r.quiz_passed else 'Not yet' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state"><p>No students enrolled yet. Share your course link to get started.</p></div>
+  {% endif %}
+</div>
+{% endblock %}
