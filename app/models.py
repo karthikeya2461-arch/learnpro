@@ -44,6 +44,7 @@ class Lesson(db.Model):
     position = db.Column(db.Integer, nullable=False, default=1)
     title = db.Column(db.String(200), nullable=False)
     content = db.Column(db.Text, nullable=False)  # may contain basic HTML
+    video_url = db.Column(db.String(600), nullable=True)  # Supabase Storage public URL
     duration_min = db.Column(db.Integer, default=15)
 
 

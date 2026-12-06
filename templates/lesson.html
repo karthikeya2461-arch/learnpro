@@ -15,6 +15,11 @@
   <article class="lesson-content">
     <h1>{{ lesson.title }}</h1>
     <p class="muted">{{ lesson.duration_min }} min read</p>
+    {% if lesson.video_url %}
+    <video class="lesson-video" controls preload="metadata" src="{{ lesson.video_url }}">
+      Your browser does not support video playback.
+    </video>
+    {% endif %}
     <div class="prose">{{ lesson.content | safe }}</div>
     <div class="lesson-actions">
       {% if lesson.id in done_ids %}

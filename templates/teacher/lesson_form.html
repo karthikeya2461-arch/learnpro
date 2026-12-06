@@ -10,7 +10,29 @@
     <label>Duration (minutes)<input type="number" name="duration_min" min="1" value="{{ lesson.duration_min }}"></label>
     <label>Content <span class="muted">(basic HTML allowed: &lt;p&gt;, &lt;h3&gt;, &lt;ul&gt;, &lt;strong&gt;…)</span>
       <textarea name="content" style="min-height: 340px;">{{ lesson.content }}</textarea></label>
+
+    <fieldset class="video-upload" id="video-upload"
+              data-ticket-url="{{ url_for('teacher.video_upload_ticket') }}"
+              data-csrf="{{ csrf_token() }}">
+      <legend>Lesson video <span class="muted">(optional — MP4, WebM, MOV; max 50 MB)</span></legend>
+      <input type="hidden" name="video_url" id="video_url" value="{{ lesson.video_url or '' }}">
+      <div id="video-current" {% if not lesson.video_url %}style="display:none"{% endif %}>
+        <video id="video-preview" controls preload="metadata" style="width:100%;border-radius:10px"
+               src="{{ lesson.video_url or '' }}"></video>
+        <button type="button" class="btn btn-ghost btn-sm" id="video-remove">Remove video</button>
+      </div>
+      <div class="filter-bar" style="margin-top:.5rem">
+        <input type="file" id="video-file" accept="video/mp4,video/webm,video/ogg,video/quicktime,.m4v">
+        <button type="button" class="btn btn-primary" id="video-upload-btn">Upload video</button>
+      </div>
+      <div class="progress" id="video-progress" style="display:none;margin-top:.6rem">
+        <div class="progress-bar" id="video-progress-bar" style="width:0%"></div>
+      </div>
+      <p class="muted" id="video-status"></p>
+    </fieldset>
+
     <button type="submit" class="btn btn-primary btn-block">Save lesson</button>
   </form>
+  <script src="{{ url_for('static', filename='video_upload.js') }}"></script>
 </div>
 {% endblock %}

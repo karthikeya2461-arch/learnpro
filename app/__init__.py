@@ -33,7 +33,13 @@ def create_app():
     with app.app_context():
         try:
             db.create_all()
-        except Exception as exc:  # keep the app up so /_diag can report the issue
+            # Lightweight migration for columns added after first deploy.
+            from sqlalchemy import inspect, text
+            cols = [c['name'] for c in inspect(db.engine).get_columns('lesson')]
+            if 'video_url' not in cols:
+                db.session.execute(text('ALTER TABLE lesson ADD COLUMN video_url VARCHAR(600)'))
+                db.session.commit()
+        except Exception as exc:
             print('DB init error:', exc)
 
     @app.before_request

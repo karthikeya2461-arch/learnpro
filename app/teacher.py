@@ -1,6 +1,12 @@
+import json
+import os
 import re
 import unicodedata
-from flask import Blueprint, render_template, request, redirect, url_for, flash, abort
+import urllib.request
+import urllib.error
+import uuid
+from flask import Blueprint, render_template, request, redirect, url_for, flash, abort, jsonify
+from werkzeug.utils import secure_filename
 from . import db
 from .models import Course, Lesson, QuizQuestion, Enrollment, User, QuizAttempt, course_progress
 from .constants import LEVELS, CATEGORIES
@@ -130,6 +136,7 @@ def edit_lesson(lesson_id):
     if request.method == 'POST':
         lesson.title = (request.form.get('title') or lesson.title).strip()
         lesson.content = request.form.get('content') or lesson.content
+        lesson.video_url = (request.form.get('video_url') or '').strip() or None
         lesson.duration_min = max(1, int(request.form.get('duration_min') or 15))
         db.session.commit()
         flash('Lesson saved.', 'success')
@@ -192,3 +199,43 @@ def students(course_id):
         roster.append({'student': student, 'done': done, 'total': total,
                        'percent': percent, 'quiz_passed': quiz_passed, 'enrolled_at': e.created_at})
     return render_template('teacher/students.html', course=course, roster=roster)
+
+
+VIDEO_EXTENSIONS = {'.mp4', '.webm', '.ogv', '.mov', '.m4v'}
+VIDEO_BUCKET = 'lesson-videos'
+
+
+@bp.route('/video-upload-ticket', methods=['POST'])
+@teacher_required
+def video_upload_ticket():
+    """Issue a Supabase Storage signed upload URL.
+
+    The teacher's browser uploads the video straight to Supabase, bypassing
+    Vercel's serverless request-size limit. The service key never leaves the server.
+    """
+    supabase_url = os.environ.get('SUPABASE_URL', '').rstrip('/')
+    service_key = os.environ.get('SUPABASE_SERVICE_KEY', '')
+    if not supabase_url or not service_key:
+        return jsonify(error='Video storage is not configured. Set SUPABASE_URL and SUPABASE_SERVICE_KEY.'), 503
+    filename = secure_filename(request.form.get('filename') or 'video.mp4')
+    ext = os.path.splitext(filename)[1].lower()
+    if ext not in VIDEO_EXTENSIONS:
+        return jsonify(error='Unsupported video type. Use MP4, WebM, OGV, MOV or M4V.'), 400
+    path = f'{uuid.uuid4().hex}/{filename}'
+    req = urllib.request.Request(
+        f'{supabase_url}/storage/v1/object/upload/sign/{VIDEO_BUCKET}/{path}',
+        method='POST', data=b'{}',
+        headers={'Authorization': f'Bearer {service_key}', 'apikey': service_key,
+                 'Content-Type': 'application/json'})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            payload = json.loads(resp.read().decode())
+    except urllib.error.HTTPError as exc:
+        return jsonify(error=f'Storage error: {exc.read().decode()[:200]}'), 502
+    except Exception as exc:
+        return jsonify(error=f'Could not reach video storage: {exc}'), 502
+    signed = payload.get('url')
+    if not signed:
+        return jsonify(error='Could not create an upload URL.'), 502
+    return jsonify(upload_url=supabase_url + signed,
+                   public_url=f'{supabase_url}/storage/v1/object/public/{VIDEO_BUCKET}/{path}')
