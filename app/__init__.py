@@ -30,8 +30,21 @@ def create_app():
     app.register_blueprint(main_bp)
     app.register_blueprint(teacher_bp)
 
+    @app.route('/_diag')
+    def diag():
+        url = os.environ.get('DATABASE_URL')
+        return {
+            'database_url_set': url is not None,
+            'database_url_prefix': (url[:25] + '...') if url else None,
+            'secret_key_set': bool(os.environ.get('SECRET_KEY')),
+            'all_env_keys_with_url_or_secret': sorted(k for k in os.environ if 'URL' in k or 'SECRET' in k),
+        }
+
     with app.app_context():
-        db.create_all()
+        try:
+            db.create_all()
+        except Exception as exc:  # keep the app up so /_diag can report the issue
+            print('DB init error:', exc)
 
     @app.before_request
     def csrf_protect():
