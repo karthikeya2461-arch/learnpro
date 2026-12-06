@@ -14,6 +14,9 @@ def create_app():
     url = os.environ.get('DATABASE_URL', 'sqlite:///' + os.path.join(root, 'learnpro.db'))
     if url.startswith('postgres://'):
         url = url.replace('postgres://', 'postgresql://', 1)
+    if url.startswith('postgresql://'):
+        # SQLAlchemy 2 defaults postgresql:// to psycopg v3; we ship psycopg2.
+        url = url.replace('postgresql://', 'postgresql+psycopg2://', 1)
     app.config['SQLALCHEMY_DATABASE_URI'] = url
     app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
