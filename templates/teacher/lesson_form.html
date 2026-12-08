@@ -31,6 +31,27 @@
       <p class="muted" id="video-status"></p>
     </fieldset>
 
+    <fieldset class="pdf-upload" id="pdf-upload"
+              data-ticket-url="{{ url_for('teacher.pdf_upload_ticket') }}"
+              data-csrf="{{ csrf_token() }}">
+      <legend>Lesson PDF <span class="muted">(optional — PDF only; max 20 MB)</span></legend>
+      <input type="hidden" name="pdf_url" id="pdf_url" value="{{ lesson.pdf_url or '' }}">
+      <div id="pdf-current" {% if not lesson.pdf_url %}style="display:none"{% endif %}>
+        <a href="{{ lesson.pdf_url or '' }}" class="btn btn-ghost btn-sm" target="_blank" rel="noopener">
+          📄 View current PDF
+        </a>
+        <button type="button" class="btn btn-ghost btn-sm" id="pdf-remove">Remove PDF</button>
+      </div>
+      <div class="filter-bar" style="margin-top:.5rem">
+        <input type="file" id="pdf-file" accept="application/pdf">
+        <button type="button" class="btn btn-primary" id="pdf-upload-btn">Upload PDF</button>
+      </div>
+      <div class="progress" id="pdf-progress" style="display:none;margin-top:.6rem">
+        <div class="progress-bar" id="pdf-progress-bar" style="width:0%"></div>
+      </div>
+      <p class="muted" id="pdf-status"></p>
+    </fieldset>
+
     <button type="submit" class="btn btn-primary btn-block">Save lesson</button>
   </form>
   <script src="{{ url_for('static', filename='video_upload.js') }}"></script>

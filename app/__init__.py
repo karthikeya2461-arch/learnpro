@@ -39,6 +39,9 @@ def create_app():
             if 'video_url' not in cols:
                 db.session.execute(text('ALTER TABLE lesson ADD COLUMN video_url VARCHAR(600)'))
                 db.session.commit()
+            if 'pdf_url' not in cols:
+                db.session.execute(text('ALTER TABLE lesson ADD COLUMN pdf_url VARCHAR(600)'))
+                db.session.commit()
         except Exception as exc:
             print('DB init error:', exc)
 

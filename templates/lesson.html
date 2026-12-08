@@ -20,6 +20,14 @@
       Your browser does not support video playback.
     </video>
     {% endif %}
+    {% if lesson.pdf_url %}
+    <div class="lesson-pdf" style="margin:1.5rem 0;padding:1rem;border:1px solid #e5e7eb;border-radius:8px;background:#f9fafb">
+      <a href="{{ lesson.pdf_url }}" target="_blank" rel="noopener" style="color:#2563eb;text-decoration:none;font-weight:600">
+        📄 Open lesson PDF
+      </a>
+      <span class="muted" style="margin-left:.5rem;font-size:.9rem">(opens in a new tab)</span>
+    </div>
+    {% endif %}
     <div class="prose">{{ lesson.content | safe }}</div>
     <div class="lesson-actions">
       {% if lesson.id in done_ids %}

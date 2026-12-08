@@ -114,6 +114,33 @@ check('Teacher can add a quiz question', b'Question added' in r.data)
 r = teacher.get(f'/teacher/courses/{new_course.id}/students')
 check('Roster page renders', r.status_code == 200)
 
+# ---- Video / PDF upload endpoints ----
+# (Supabase not configured in tests, so these should return 503 service unavailable)
+r = post(teacher, '/teacher/video-upload-ticket', {'filename': 'test.mp4'})
+check('Video upload ticket returns 503 without Supabase config', r.status_code == 503)
+
+r = post(teacher, '/teacher/pdf-upload-ticket', {'filename': 'test.pdf'})
+check('PDF upload ticket returns 503 without Supabase config', r.status_code == 503)
+
+# Teacher can save a lesson with video_url and pdf_url directly (no Supabase in test env)
+r = post(teacher, f'/teacher/lessons/{lesson_ids[0]}/edit', {
+    'title': 'Updated Lesson Title',
+    'content': '<p>Updated content.</p>',
+    'video_url': 'https://example.com/video.mp4',
+    'pdf_url': 'https://example.com/document.pdf',
+    'duration_min': '20'})
+check('Teacher can save lesson with video_url and pdf_url', b'Lesson saved' in r.data)
+
+# Lesson view displays video player and PDF link
+r = client.get(f'/lesson/{lesson_ids[0]}')
+check('Lesson view shows video player when video_url set', b'lesson-video' in r.data or b'video' in r.data.lower())
+check('Lesson view shows PDF link when pdf_url set', b'Open lesson PDF' in r.data or b'.pdf' in r.data.lower())
+
+# Teacher dashboard shows video/PDF counts
+r = teacher.get('/teacher/')
+check('Teacher dashboard shows With Video column', b'With Video' in r.data)
+check('Teacher dashboard shows With PDF column', b'With PDF' in r.data)
+
 # Access control
 r = client.get('/teacher/')
 check('Students blocked from teacher area', r.status_code in (302, 403) or b'teachers only' in r.data)

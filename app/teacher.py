@@ -137,6 +137,7 @@ def edit_lesson(lesson_id):
         lesson.title = (request.form.get('title') or lesson.title).strip()
         lesson.content = request.form.get('content') or lesson.content
         lesson.video_url = (request.form.get('video_url') or '').strip() or None
+        lesson.pdf_url = (request.form.get('pdf_url') or '').strip() or None
         lesson.duration_min = max(1, int(request.form.get('duration_min') or 15))
         db.session.commit()
         flash('Lesson saved.', 'success')
@@ -204,6 +205,9 @@ def students(course_id):
 VIDEO_EXTENSIONS = {'.mp4', '.webm', '.ogv', '.mov', '.m4v'}
 VIDEO_BUCKET = 'lesson-videos'
 
+PDF_EXTENSIONS = {'.pdf'}
+PDF_BUCKET = 'lesson-pdfs'
+
 
 @bp.route('/video-upload-ticket', methods=['POST'])
 @teacher_required
@@ -239,3 +243,39 @@ def video_upload_ticket():
         return jsonify(error='Could not create an upload URL.'), 502
     return jsonify(upload_url=supabase_url + signed,
                    public_url=f'{supabase_url}/storage/v1/object/public/{VIDEO_BUCKET}/{path}')
+
+
+@bp.route('/pdf-upload-ticket', methods=['POST'])
+@teacher_required
+def pdf_upload_ticket():
+    """Issue a Supabase Storage signed upload URL for a PDF.
+
+    The teacher's browser uploads the PDF straight to Supabase, bypassing
+    Vercel's serverless request-size limit. The service key never leaves the server.
+    """
+    supabase_url = os.environ.get('SUPABASE_URL', '').rstrip('/')
+    service_key = os.environ.get('SUPABASE_SERVICE_KEY', '')
+    if not supabase_url or not service_key:
+        return jsonify(error='PDF storage is not configured. Set SUPABASE_URL and SUPABASE_SERVICE_KEY.'), 503
+    filename = secure_filename(request.form.get('filename') or 'document.pdf')
+    ext = os.path.splitext(filename)[1].lower()
+    if ext not in PDF_EXTENSIONS:
+        return jsonify(error='Unsupported file type. Use PDF only.'), 400
+    path = f'{uuid.uuid4().hex}/{filename}'
+    req = urllib.request.Request(
+        f'{supabase_url}/storage/v1/object/upload/sign/{PDF_BUCKET}/{path}',
+        method='POST', data=b'{}',
+        headers={'Authorization': f'Bearer {service_key}', 'apikey': service_key,
+                 'Content-Type': 'application/json'})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            payload = json.loads(resp.read().decode())
+    except urllib.error.HTTPError as exc:
+        return jsonify(error=f'Storage error: {exc.read().decode()[:200]}'), 502
+    except Exception as exc:
+        return jsonify(error=f'Could not reach file storage: {exc}'), 502
+    signed = payload.get('url')
+    if not signed:
+        return jsonify(error='Could not create an upload URL.'), 502
+    return jsonify(upload_url=supabase_url + signed,
+                   public_url=f'{supabase_url}/storage/v1/object/public/{PDF_BUCKET}/{path}')

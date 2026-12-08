@@ -85,4 +85,85 @@
   form.addEventListener('submit', function (e) {
     if (uploading) { e.preventDefault(); say('Wait for the upload to finish before saving.', true); }
   });
+
+  // ---------- PDF upload (same signed-URL pattern) ----------
+  const pdfBox = document.getElementById('pdf-upload');
+  if (!pdfBox) return;
+  const pdfFileInput = document.getElementById('pdf-file');
+  const pdfBtn = document.getElementById('pdf-upload-btn');
+  const pdfStatus = document.getElementById('pdf-status');
+  const pdfProgress = document.getElementById('pdf-progress');
+  const pdfProgressBar = document.getElementById('pdf-progress-bar');
+  const pdfHidden = document.getElementById('pdf_url');
+  const pdfCurrent = document.getElementById('pdf-current');
+  const pdfRemoveBtn = document.getElementById('pdf-remove');
+  const PDF_MAX_BYTES = 20 * 1024 * 1024; // 20 MB
+  let pdfUploading = false;
+
+  function pdfSay(msg, isError) {
+    pdfStatus.textContent = msg;
+    pdfStatus.style.color = isError ? '#b91c1c' : '#166534';
+  }
+
+  pdfRemoveBtn.addEventListener('click', function () {
+    pdfHidden.value = '';
+    pdfCurrent.style.display = 'none';
+    pdfSay('PDF removed. Save the lesson to confirm.');
+  });
+
+  pdfBtn.addEventListener('click', async function () {
+    const file = pdfFileInput.files[0];
+    if (!file) { pdfSay('Choose a PDF file first.', true); return; }
+    if (file.size > PDF_MAX_BYTES) { pdfSay('File is over 20 MB. Compress it first.', true); return; }
+    if (file.type && !file.type.includes('pdf') && !file.name.toLowerCase().endsWith('.pdf')) {
+      pdfSay('Please select a PDF file.', true); return;
+    }
+    pdfUploading = true;
+    pdfBtn.disabled = true;
+    pdfSay('Preparing upload…');
+    try {
+      const fd = new FormData();
+      fd.append('filename', file.name);
+      fd.append('csrf_token', pdfBox.dataset.csrf);
+      const ticketResp = await fetch(pdfBox.dataset.ticketUrl, { method: 'POST', body: fd });
+      const ticket = await ticketResp.json();
+      if (!ticketResp.ok) throw new Error(ticket.error || 'Could not start upload.');
+
+      await new Promise(function (resolve, reject) {
+        const xhr = new XMLHttpRequest();
+        xhr.open('PUT', ticket.upload_url);
+        xhr.setRequestHeader('Content-Type', 'application/pdf');
+        pdfProgress.style.display = 'block';
+        xhr.upload.onprogress = function (e) {
+          if (e.lengthComputable) {
+            const pct = Math.round(e.loaded / e.total * 100);
+            pdfProgressBar.style.width = pct + '%';
+            pdfSay('Uploading… ' + pct + '%');
+          }
+        };
+        xhr.onload = function () {
+          if (xhr.status >= 200 && xhr.status < 300) resolve();
+          else reject(new Error('Upload failed (' + xhr.status + '): ' + xhr.responseText.slice(0, 200)));
+        };
+        xhr.onerror = function () { reject(new Error('Network error during upload.')); };
+        xhr.send(file);
+      });
+
+      pdfHidden.value = ticket.public_url;
+      pdfCurrent.style.display = 'block';
+      pdfSay('Upload complete! Click "Save lesson" to attach it to this lesson.');
+    } catch (err) {
+      pdfSay(err.message, true);
+    } finally {
+      pdfUploading = false;
+      pdfBtn.disabled = false;
+      pdfProgress.style.display = 'none';
+      pdfProgressBar.style.width = '0%';
+    }
+  });
+
+  // Prevent saving mid-PDF-upload.
+  form.addEventListener('submit', function (e) {
+    if (pdfUploading) { e.preventDefault(); pdfSay('Wait for the PDF upload to finish before saving.', true); }
+  });
 })();

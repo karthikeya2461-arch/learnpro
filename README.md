@@ -19,6 +19,8 @@ Runs on SQLite locally and PostgreSQL in production (via `DATABASE_URL`).
 - Dashboard with course/student/enrollment stats and average quiz score
 - Create/edit/delete courses, lessons and multiple-choice quiz questions
 - Per-course student roster with progress and quiz status
+- Attach video (MP4/WebM/MOV) and PDF files to lessons via Supabase Storage signed uploads
+- Dashboard shows per-course counts of lessons with video and PDF
 
 **Security**
 - Hashed passwords (Werkzeug), CSRF protection on all POST forms, role-based access control,
@@ -39,7 +41,7 @@ Demo accounts (password `demo1234` for both):
 | Teacher | demo.teacher@learnpro.dev    |
 | Student | demo.student@learnpro.dev    |
 
-Run the automated end-to-end checks (24 checks, uses a separate throwaway database):
+Run the automated end-to-end checks (31 checks, uses a separate throwaway database):
 
 ```powershell
 python test_app.py
@@ -103,3 +105,42 @@ learnpro/
 |----------------|----------------------------------|----------------------------------|
 | `SECRET_KEY`   | dev key (change in production!)  | Session signing                  |
 | `DATABASE_URL` | `sqlite:///learnpro.db`          | SQLite locally, Postgres in prod |
+| `SUPABASE_URL` | (none)                           | Required for video/PDF uploads   |
+| `SUPABASE_SERVICE_KEY` | (none)                    | Required for video/PDF uploads   |
+
+### Video & PDF uploads (Supabase Storage)
+
+Lessons can have an optional video and/or PDF attached. The flow is:
+
+1. Teacher opens **Edit lesson** and clicks **Upload video** or **Upload PDF**.
+2. The browser asks the backend (`/video-upload-ticket` or `/pdf-upload-ticket`) for a **signed Supabase Storage upload URL**.
+3. The browser uploads the file **directly to Supabase** (bypassing Vercel's serverless payload limit).
+4. The public Supabase URL is stored in a hidden field (`video_url` / `pdf_url`).
+5. Teacher clicks **Save lesson** — the URL is persisted to the `Lesson` row.
+6. Students see the video player and/or PDF link on the lesson view page.
+
+**Setup:** Create two Supabase Storage buckets named `lesson-videos` and `lesson-pdfs` (public read access), then set `SUPABASE_URL` and `SUPABASE_SERVICE_KEY` in your deployment environment.
+
+## Deploy on Vercel
+
+```powershell
+# 1. Install Vercel CLI (if you don't have it)
+npm i -g vercel
+
+# 2. From the learnpro/ folder, link and deploy
+vercel
+
+# 3. Add environment variables in the Vercel project dashboard:
+#    SUPABASE_URL, SUPABASE_SERVICE_KEY, SECRET_KEY, DATABASE_URL
+#    (DATABASE_URL can point to a Postgres instance; SQLite works for testing but
+#     is ephemeral on serverless platforms.)
+
+# 4. Redeploy after adding env vars
+vercel --prod
+```
+
+Note: Vercel serverless functions have a request payload limit (~4.5 MB). Video and PDF files are uploaded **directly from the browser to Supabase Storage** via signed URLs, so they never pass through the Vercel function — this keeps large file uploads working on the free tier.
+
+### Deploy on Render (free tier)
+
+(previous Render instructions unchanged...)
